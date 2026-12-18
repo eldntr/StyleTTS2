@@ -1,0 +1,16 @@
+log_dir: "Checkpoint"
+mixed_precision: "fp16"
+batch_size: 4
+save_interval: 5000
+log_interval: 100
+num_steps: 1000000
+
+model_params:
+    vocab_size: 178
+    embedding_size: 128
+    hidden_size: 768
+    num_attention_heads: 12
+    intermediate_size: 2048
+    max_position_embeddings: 512
+    num_hidden_layers: 12
+    dropout: 0.1

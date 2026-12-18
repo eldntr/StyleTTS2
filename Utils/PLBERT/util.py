@@ -22,7 +22,15 @@ def load_plbert(log_dir):
         raise FileNotFoundError(f"PLBERT checkpoint not found: {checkpoint_path}")
 
     checkpoint = torch.load(checkpoint_path, map_location='cpu')
-    state_dict = checkpoint['model_state']
+    # Support both checkpoint formats:
+    #   Javanese PL-BERT: {'model_state': ...}
+    #   English PL-BERT:  {'net': ..., 'step': ...}
+    if 'model_state' in checkpoint:
+        state_dict = checkpoint['model_state']
+    elif 'net' in checkpoint:
+        state_dict = checkpoint['net']
+    else:
+        raise KeyError(f"Unknown PL-BERT checkpoint format. Keys: {list(checkpoint.keys())}")
 
     new_state_dict = {}
     for name, value in state_dict.items():

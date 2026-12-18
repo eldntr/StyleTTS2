@@ -1,0 +1,5 @@
+Metric,Value
+Silhouette Score (2D),0.28063449263572693
+Davies-Bouldin Index (2D),146.37807623136356
+Silhouette Score (30D),0.18790878355503082
+Davies-Bouldin Index (30D),2.9001347625624603

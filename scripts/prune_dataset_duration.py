@@ -217,7 +217,7 @@ if __name__ == "__main__":
     script_dir = os.path.dirname(os.path.abspath(__file__))
     
     # Jalankan pruning untuk dataset Indonesia (id) dan Jawa (jv)
-    local_dir = os.path.join(script_dir, "..", "..", "local")
+    local_dir = os.path.abspath(os.path.join(script_dir, "..", "local"))
     for lang in ["id", "jv"]:
         lang_path = os.path.join(local_dir, lang)
         if os.path.exists(lang_path):

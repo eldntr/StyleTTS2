@@ -1,4 +1,7 @@
 __pycache__
 Models
+models/
+local/
+tmp_speechbrain/
 results
 Models_New

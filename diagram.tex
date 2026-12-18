@@ -1,0 +1,80 @@
+\documentclass{standalone}
+\usepackage{tikz}
+\usetikzlibrary{shapes.geometric, arrows, positioning, fit}
+
+\begin{document}
+
+\tikzset{
+    block/.style={draw, rectangle, fill=white, thick, text width=8.5em, align=center, minimum height=2.6em, inner sep=3pt},
+    roundedblock/.style={draw, rectangle, fill=white, thick, text width=9em, align=center, minimum height=2.8em, rounded corners=0.15cm, inner sep=3pt},
+    arrow/.style={thick,->,>=stealth},
+    dashedarrow/.style={thick,dashed,->,>=stealth}
+}
+
+\begin{tikzpicture}[every node/.style={font=\sffamily\small}, align=center]
+
+    % 1. LPEP Container
+    \filldraw[fill=blue!5, draw=blue!30, thick, rounded corners=0.2cm] (-2.0, -0.6) rectangle (8.2, 2.7);
+    \filldraw[fill=blue!20, draw=blue!30, thick, rounded corners=0.2cm] (-2.0, 2.0) rectangle (8.2, 2.7);
+    \node at (3.1, 2.35) {\sffamily\bfseries LPEP (Language Phoneme Embedding Processor)};
+
+    % 2. PPIM Container
+    \filldraw[fill=green!5, draw=green!30, thick, rounded corners=0.2cm] (-2.0, -9.0) rectangle (8.2, -1.3);
+    \filldraw[fill=green!15, draw=green!30, thick, rounded corners=0.2cm] (-2.0, -1.9) rectangle (8.2, -1.3);
+    \node at (3.1, -1.6) {\sffamily\bfseries PPIM (Phoneme Prosody Interaction Module)};
+
+    % 3. 2-Stage PEFT Controller Container
+    \filldraw[fill=gray!10, draw=gray!30, thick, rounded corners=0.2cm] (-6.2, -7.5) rectangle (-2.2, -3.5);
+    \node[anchor=north] at (-4.2, -3.7) {\sffamily\bfseries 2-Stage PEFT\\Controller};
+
+    % --- LPEP Nodes ---
+    \node (PhonemeEmb) [block] at (0, 1.4) {Phoneme\\Embedding};
+    \node (LangEmb) [block] at (0, 0.2) {Language\\Embedding};
+    \node (GateLPEP) [block] at (3.2, 0.8) {Gate Block\\(Sigmoid)};
+    \node (NormLPEP) [block] at (6.5, 0.8) {LayerNorm};
+
+    % --- PPIM Nodes ---
+    \node (StyleProj) [block] at (0, -2.5) {Style\\Projection};
+    \node (CrossProj) [block] at (5.0, -2.5) {Cross Projection};
+    \node (CrossAttn) [roundedblock] at (5.0, -4.2) {Multi-head\\Cross Attention};
+    \node (GatePPIM) [block] at (5.0, -5.7) {Gate Block};
+    \node (FFN) [block] at (5.0, -7.0) {Feed-Forward\\Network};
+    \node (NormPPIM) [block] at (5.0, -8.3) {LayerNorm};
+
+    % --- Controller Nodes ---
+    \node (Stage1) [block] at (-4.2, -5.0) {Stage 1\\(Acoustic Alignment)};
+    \node (Stage2) [block] at (-4.2, -6.6) {Stage 2\\(Prosody Adaptation)};
+
+    % --- Inputs & Outputs labels ---
+    \node (InputText) at (-2.8, 1.4) {\sffamily\bfseries Input};
+    \node (StyleText) at (8.5, -4.2) [anchor=west] {\sffamily\bfseries Acoustic Style\\Vector $s_p$};
+
+    % --- Connections: LPEP ---
+    \draw [arrow] (InputText) -- (PhonemeEmb.west);
+    \draw [thick] (PhonemeEmb.east) -- ++(0.2, 0) |- (GateLPEP.west);
+    \draw [thick] (LangEmb.east) -- ++(0.2, 0) |- (GateLPEP.west);
+    \draw [arrow] (GateLPEP.east) -- (NormLPEP.west);
+    \draw [arrow] (NormLPEP.east) -- (8.5, 0.8);
+
+    % --- Connections: PPIM ---
+    \draw [arrow] (LangEmb.south) -- (StyleProj.north);
+    \draw [arrow] (NormLPEP.south) |- (CrossProj.north);
+    \draw [arrow] (CrossProj.south) -- (CrossAttn.north);
+    \draw [arrow] (StyleProj.east) -- ++(0.8, 0) |- (CrossAttn.165);
+    \draw [arrow] (StyleText.west) -- (CrossAttn.east);
+    \draw [arrow] (CrossAttn.south) -- (GatePPIM.north);
+    \draw [arrow] (GatePPIM.south) -- (FFN.north);
+    \draw [arrow] (FFN.south) -- (NormPPIM.north);
+    \draw [arrow] (NormPPIM.south) -- (5.0, -9.5);
+
+    % --- Control Connections (Dashed) ---
+    \draw [dashedarrow, red, thick] (Stage1.west) -- ++(-0.6, 0) |- (PhonemeEmb.west);
+    \draw [dashedarrow, red, thick] (Stage1.west) -- ++(-0.6, 0) |- (LangEmb.west);
+    \draw [dashedarrow, red, thick] (Stage1.east) -- (-1.9, -5.0) -- (-1.9, -3.2) -- (3.6, -3.2) |- (CrossProj.west);
+
+    \draw [dashedarrow, blue, thick] (Stage2.east) -- (-1.5, -6.6) -- (-1.5, -2.5) -- (StyleProj.west);
+    \draw [dashedarrow, blue, thick] (Stage2.east) -- (-1.7, -6.6) -- (-1.7, -4.35) -- (CrossAttn.195);
+
+\end{tikzpicture}
+
+\end{document}

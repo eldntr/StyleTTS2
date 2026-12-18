@@ -25,7 +25,8 @@ from Modules.diffusion.sampler import DiffusionSampler, ADPM2Sampler, KarrasSche
 def main():
     parser = argparse.ArgumentParser(description='Predict using trained StyleTTS2')
     parser.add_argument('--text', type=str, required=True, help='Text or phonemes to synthesize')
-    parser.add_argument('--ref_audio', type=str, required=True, help='Path to reference audio for voice cloning')
+    parser.add_argument('--ref_audio', type=str, default=None, help='Path to reference audio for voice cloning')
+    parser.add_argument('--style_vector', type=str, default=None, help='Path to pre-computed average style vector .pt file')
     parser.add_argument('--output', type=str, default='output.wav', help='Output wav path')
     parser.add_argument('--config', type=str, default='Models/jv30/config_ft.yml', help='Path to config file')
     parser.add_argument('--checkpoint', type=str, default='Models/jv30/epoch_2nd_00024.pth', help='Path to checkpoint')
@@ -110,8 +111,14 @@ def main():
 
         return torch.cat([ref_s, ref_p], dim=1)
 
-    print("Computing style...")
-    ref_s = compute_style(args.ref_audio)
+    if args.style_vector is not None:
+        print(f"Loading style vector from {args.style_vector}...")
+        ref_s = torch.load(args.style_vector, map_location=device)
+    elif args.ref_audio is not None:
+        print("Computing style...")
+        ref_s = compute_style(args.ref_audio)
+    else:
+        raise ValueError("Either --ref_audio or --style_vector must be provided!")
 
     textcleaner = TextCleaner()
     text = args.text.strip()
